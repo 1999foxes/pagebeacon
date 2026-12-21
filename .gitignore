@@ -1,0 +1,8 @@
+dist/
+node_modules/
+test/artifacts/
+media/webview.js
+media/katex.min.css
+media/fonts/
+*.vsix
+.DS_Store

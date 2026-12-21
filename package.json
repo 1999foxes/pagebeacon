@@ -1,0 +1,119 @@
+{
+  "name": "pagebeacon",
+  "displayName": "PageBeacon",
+  "description": "Turn long Markdown into screen-sized pages in Cursor/VS Code, and expose the page you are reading to AI agents over MCP.",
+  "version": "0.1.0",
+  "publisher": "1999foxes",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/1999foxes/pagebeacon.git"
+  },
+  "bugs": {
+    "url": "https://github.com/1999foxes/pagebeacon/issues"
+  },
+  "homepage": "https://github.com/1999foxes/pagebeacon#readme",
+  "keywords": [
+    "cursor",
+    "vscode-extension",
+    "markdown",
+    "pagination",
+    "mcp"
+  ],
+  "engines": {
+    "vscode": "^1.150.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onCommand:pagebeacon.open",
+    "onCommand:pagebeacon.openPreview",
+    "onCommand:pagebeacon.jumpToPage",
+    "onCustomEditor:pagebeacon.paged"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "pagebeacon.open",
+        "title": "PageBeacon: Open Paged Preview",
+        "category": "PageBeacon"
+      },
+      {
+        "command": "pagebeacon.openPreview",
+        "title": "PageBeacon: Open Paged Preview (Editor Tab)",
+        "category": "PageBeacon"
+      },
+      {
+        "command": "pagebeacon.jumpToPage",
+        "title": "PageBeacon: Jump to Page",
+        "category": "PageBeacon"
+      }
+    ],
+    "customEditors": [
+      {
+        "viewType": "pagebeacon.paged",
+        "displayName": "PageBeacon",
+        "selector": [
+          {
+            "filenamePattern": "*.md"
+          }
+        ],
+        "priority": "option"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "pagebeacon.openPreview",
+          "when": "resourceExtname == .md",
+          "group": "navigation"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "pagebeacon.openPreview",
+          "when": "resourceExtname == .md",
+          "group": "navigation"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "pagebeacon.jumpToPage",
+        "key": "ctrl+alt+g",
+        "mac": "cmd+alt+g",
+        "when": "activeWebviewPanelId == 'pagebeacon.tab' || activeCustomEditorId == 'pagebeacon.paged'"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "package": "node scripts/build.mjs --production && vsce package --no-dependencies --allow-missing-repository",
+    "test": "node --test test/*.test.mjs",
+    "e2e:paging": "node scripts/e2e-paging.mjs",
+    "e2e:stub": "node scripts/e2e-extension-stub.mjs",
+    "e2e:chain": "node scripts/e2e-full-chain.mjs",
+    "e2e:webview": "node scripts/e2e-webview-smoke.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "js-yaml": "^4.3.3",
+    "katex": "^0.19.1",
+    "markdown-it": "^15.1.1",
+    "markdown-it-texmath": "^1.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^22.20.8",
+    "@types/vscode": "^1.150.0",
+    "@vscode/vsce": "^3.2.1",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "typescript": "^5.9.3"
+  }
+}

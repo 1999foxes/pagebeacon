@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="stylesheet" href="../media/katex.min.css" />
+<link rel="stylesheet" href="../media/webview.css" />
+<title>PageBeacon test harness</title>
+<script>
+  // Minimal VS Code API stub: capture posted messages for assertions.
+  window.__posted = [];
+  window.acquireVsCodeApi = function () {
+    return {
+      postMessage: function (msg) { window.__posted.push(msg); },
+      getState: function () { return undefined; },
+      setState: function () {},
+    };
+  };
+</script>
+</head>
+<body>
+<div id="app">
+  <main id="stage">
+    <div id="clip"><div id="flow"></div></div>
+    <div id="status"></div>
+  </main>
+  <nav id="controls" aria-label="Page navigation">
+    <button id="prev" title="Previous page" aria-label="Previous page">‹</button>
+    <input id="pageInput" type="text" inputmode="numeric" aria-label="Page number" title="Page number" />
+    <span id="pageTotal">/ 0</span>
+    <button id="next" title="Next page" aria-label="Next page">›</button>
+    <button id="copyPage" title="Copy page markdown" aria-label="Copy page markdown">⧉</button>
+  </nav>
+</div>
+<script src="../media/webview.js"></script>
+</body>
+</html>

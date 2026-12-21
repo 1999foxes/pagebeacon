@@ -1,0 +1,12 @@
+---
+description: 通过 PageBeacon MCP 获取用户当前的阅读上下文
+alwaysApply: true
+---
+
+# PageBeacon
+
+当前文档可能有 PageBeacon 分页预览。阅读上下文优先通过 MCP 工具获取：
+
+- `reader_get_current_page`：当前页的文件、页码和完整 Markdown
+- `reader_get_page`：指定页的完整 Markdown
+- `reader_list_pages`：各页页码与首行摘要
