@@ -46,10 +46,12 @@ Reload the window after installing.
 
 ### Cursor Agent Chat / MCP
 
-On activation the extension attempts to register:
+The extension activates after startup (`onStartupFinished`) and registers:
 
 - an MCP server via `vscode.cursor.mcp.registerServer({ name: 'pagebeacon', ... })`;
 - a Cursor plugin directory (rule + command) via `vscode.cursor.plugins.registerPath(...)`.
+
+The MCP process is launched with an absolute Node path: Cursor's bundled helper Node when available, otherwise a Node binary found on `PATH`.
 
 Once registered, `pagebeacon` appears in the MCP list with these tools:
 
@@ -59,7 +61,7 @@ Once registered, `pagebeacon` appears in the MCP list with these tools:
 | `reader_get_page(page)` | Return the full Markdown of a specific page |
 | `reader_list_pages` | Compact page overview: one preview line per page, with the current page marked |
 
-Tool descriptions intentionally describe capabilities only. Reading workflow rules belong in project instructions such as `AGENTS.md` or the bundled `resources/cursor-plugin/rules/use-pagebeacon.mdc`.
+Tool descriptions intentionally describe capabilities only. Reading workflow rules belong in project instructions such as `AGENTS.md` or the bundled `resources/cursor-plugins/pagebeacon/rules/use-pagebeacon.mdc`.
 
 **Fallback:** if automatic registration is unavailable (older Cursor, or plain VS Code), the extension shows a one-time hint and can copy a config snippet to the clipboard. Add it to your MCP configuration manually:
 
@@ -67,7 +69,7 @@ Tool descriptions intentionally describe capabilities only. Reading workflow rul
 {
   "mcpServers": {
     "pagebeacon": {
-      "command": "node",
+      "command": "/absolute/path/to/node",
       "args": ["/absolute/path/to/pagebeacon/dist/mcp-server.js"],
       "env": {}
     }
@@ -89,7 +91,7 @@ pagebeacon/
 │   └── mcp-server.ts            # standalone stdio MCP server (bundled to dist/mcp-server.js)
 ├── webview/pagebeacon.ts        # paginated rendering (markdown-it + KaTeX + CSS multi-column)
 ├── media/webview.css            # page, block, and control styles
-├── resources/cursor-plugin/     # rule and command registered via cursor.plugins.registerPath
+├── resources/cursor-plugins/    # plugin source registered via cursor.plugins.registerPath
 ├── scripts/
 │   ├── build.mjs                # esbuild bundle + KaTeX asset copy
 │   ├── e2e-paging.mjs           # headless Chrome pagination acceptance checks
@@ -172,6 +174,7 @@ npm run e2e:chain        # webview → extension → state.json → MCP full cha
 - Oversized display math is auto-shrunk with CSS `zoom` (min 0.5); oversized tables/code blocks keep horizontal scrolling within the block.
 - No highlighting, search, annotations, or side chat. The extension does not call Cursor's chat model directly; chat goes through MCP.
 - Cursor-specific MCP/plugin registration is verified with stubs; real Cursor behavior depends on the Cursor version.
+- If Cursor shows the extension MCP as connected with 0 tools, toggle the Extension source off and on in MCP settings. That refreshes the tool snapshot.
 
 ## License
 

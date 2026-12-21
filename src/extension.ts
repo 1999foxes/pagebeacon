@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import * as path from 'node:path';
 import * as fs from 'node:fs';
+import * as os from 'node:os';
 import type {
   HostToWebview,
   PageModel,
@@ -275,28 +276,81 @@ function serverScriptPath(extensionUri: vscode.Uri): string {
   return vscode.Uri.joinPath(extensionUri, 'dist', 'mcp-server.js').fsPath;
 }
 
+function pluginSourcePath(extensionUri: vscode.Uri): string {
+  return vscode.Uri.joinPath(extensionUri, 'resources', 'cursor-plugins').fsPath;
+}
+
+function isFile(filePath: string): boolean {
+  try {
+    return fs.statSync(filePath).isFile();
+  } catch {
+    return false;
+  }
+}
+
+/** Prefer Cursor's bundled Node, then an absolute Node on PATH. GUI launches often lack nvm. */
+function resolveNodeCommand(): string {
+  const exeName = process.platform === 'win32' ? 'node.exe' : 'node';
+  const candidates: string[] = [];
+  const appRoot = vscode.env.appRoot;
+  if (appRoot) {
+    candidates.push(path.join(appRoot, 'resources', 'helpers', exeName));
+    candidates.push(path.join(appRoot, 'resources', 'helpers', 'node'));
+  }
+  if (process.env.NVM_BIN) candidates.push(path.join(process.env.NVM_BIN, exeName));
+  for (const dir of (process.env.PATH ?? '').split(path.delimiter)) {
+    if (dir) candidates.push(path.join(dir, exeName));
+  }
+  candidates.push(
+    path.join(os.homedir(), '.nvm', 'current', 'bin', exeName),
+    '/opt/homebrew/bin/node',
+    '/usr/local/bin/node',
+    '/usr/bin/node',
+  );
+  for (const candidate of candidates) {
+    if (candidate && isFile(candidate)) return candidate;
+  }
+  return exeName;
+}
+
+function mcpServerConfig(extensionUri: vscode.Uri): { command: string; args: string[]; env: Record<string, string> } {
+  return {
+    command: resolveNodeCommand(),
+    args: [serverScriptPath(extensionUri)],
+    env: {},
+  };
+}
+
 function mcpConfig(extensionUri: vscode.Uri): Record<string, unknown> {
   return {
     mcpServers: {
-      [SERVER_NAME]: {
-        command: 'node',
-        args: [serverScriptPath(extensionUri)],
-        env: {},
-      },
+      [SERVER_NAME]: mcpServerConfig(extensionUri),
     },
   };
 }
 
+function cursorApi(): CursorApi['cursor'] {
+  return (vscode as unknown as CursorApi).cursor;
+}
+
 function registerMcp(context: vscode.ExtensionContext): void {
-  const cursorApi = (vscode as unknown as CursorApi).cursor;
-  const register = cursorApi?.mcp?.registerServer;
+  const register = cursorApi()?.mcp?.registerServer;
   if (typeof register === 'function') {
     try {
       register({
         name: SERVER_NAME,
-        server: { command: 'node', args: [serverScriptPath(context.extensionUri)], env: {} },
+        server: mcpServerConfig(context.extensionUri),
       });
       void context.globalState.update(MCP_REGISTERED_KEY, true);
+      context.subscriptions.push(
+        new vscode.Disposable(() => {
+          try {
+            cursorApi()?.mcp?.unregisterServer?.(SERVER_NAME);
+          } catch {
+            /* non-fatal */
+          }
+        }),
+      );
       return;
     } catch (err) {
       console.error('[pagebeacon] cursor.mcp.registerServer failed', err);
@@ -320,16 +374,15 @@ function registerMcp(context: vscode.ExtensionContext): void {
 }
 
 function registerPluginPath(context: vscode.ExtensionContext): void {
-  const cursorApi = (vscode as unknown as CursorApi).cursor;
-  const register = cursorApi?.plugins?.registerPath;
+  const register = cursorApi()?.plugins?.registerPath;
   if (typeof register !== 'function') return;
-  const pluginDir = vscode.Uri.joinPath(context.extensionUri, 'resources', 'cursor-plugin').fsPath;
+  const pluginDir = pluginSourcePath(context.extensionUri);
   try {
     register(pluginDir);
     context.subscriptions.push(
       new vscode.Disposable(() => {
         try {
-          cursorApi?.plugins?.unregisterPath?.(pluginDir);
+          cursorApi()?.plugins?.unregisterPath?.(pluginDir);
         } catch {
           /* non-fatal */
         }
@@ -455,5 +508,9 @@ async function resolveDocument(uri?: vscode.Uri): Promise<vscode.TextDocument | 
 }
 
 export function deactivate(): void {
-  /* state is persisted eagerly; nothing to flush */
+  try {
+    cursorApi()?.mcp?.unregisterServer?.(SERVER_NAME);
+  } catch {
+    /* non-fatal */
+  }
 }

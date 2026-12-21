@@ -15,7 +15,7 @@ import type { PageInfo, StoredFileState, StoredState } from './protocol';
 import { stateFilePath } from './statePath';
 
 const SERVER_NAME = 'pagebeacon';
-const SERVER_VERSION = '0.1.0';
+const SERVER_VERSION = '0.1.1';
 
 function readState(): StoredState | null {
   try {

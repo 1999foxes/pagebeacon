@@ -2,7 +2,7 @@
   "name": "pagebeacon",
   "displayName": "PageBeacon",
   "description": "Turn long Markdown into screen-sized pages in Cursor/VS Code, and expose the page you are reading to AI agents over MCP.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "1999foxes",
   "license": "MIT",
   "repository": {
@@ -28,6 +28,7 @@
   ],
   "main": "./dist/extension.js",
   "activationEvents": [
+    "onStartupFinished",
     "onCommand:pagebeacon.open",
     "onCommand:pagebeacon.openPreview",
     "onCommand:pagebeacon.jumpToPage",

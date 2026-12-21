@@ -92,6 +92,7 @@ const vscodeStub = {
     executeCommand: () => Promise.resolve(),
   },
   env: {
+    appRoot: '/Applications/Cursor.app/Contents/Resources/app',
     clipboard: { writeText: (t) => Promise.resolve() },
     openExternal: () => Promise.resolve(true),
   },
@@ -142,11 +143,13 @@ check(commands.has('pagebeacon.openPreview'), 'registers pagebeacon.openPreview 
 check(commands.has('pagebeacon.jumpToPage'), 'registers pagebeacon.jumpToPage command');
 check(registered.customEditors.length === 1 && registered.customEditors[0].viewType === 'pagebeacon.paged', 'registers custom editor provider');
 check(registered.mcp.length === 1 && registered.mcp[0].name === 'pagebeacon', 'registers MCP server via vscode.cursor.mcp.registerServer');
+const serverCommand = registered.mcp[0]?.server?.command || '';
 const serverArgs = registered.mcp[0]?.server?.args || [];
+check(path.isAbsolute(serverCommand) && fs.existsSync(serverCommand), `MCP server uses an absolute Node runtime (${serverCommand})`);
 check(fs.existsSync(serverArgs[0] || ''), `MCP server script exists (${serverArgs[0]})`);
 check(registered.plugins.length === 1 && fs.existsSync(registered.plugins[0]), 'registers cursor plugin directory');
 check(
-  fs.existsSync(path.join(registered.plugins[0] || '', 'rules', 'use-pagebeacon.mdc')),
+  fs.existsSync(path.join(registered.plugins[0] || '', 'pagebeacon', 'rules', 'use-pagebeacon.mdc')),
   'plugin directory contains rule file',
 );
 
